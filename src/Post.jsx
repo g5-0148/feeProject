@@ -27,6 +27,8 @@ export default function Post({ post, author }) {
   const saved = (post.savedBy || []).includes(currentUser?.userId);
   const imageUrl = cleanUrl(post.image);
   const isMyPost = currentUser?.userId === post.userId;
+  const isAdmin = currentUser?.role === "admin";
+  const canDelete = isMyPost || isAdmin;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -127,10 +129,10 @@ export default function Post({ post, author }) {
               </button>
             )}
 
-            {isMyPost && (
+            {canDelete && (
               <button
                 onClick={handleDelete}
-                title="Delete Post"
+                title={isAdmin && !isMyPost ? "Admin: Delete Post" : "Delete Post"}
                 style={{
                   fontSize: "12px",
                   background: "rgba(185, 56, 72, 0.12)",
