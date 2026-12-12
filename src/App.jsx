@@ -10,7 +10,7 @@ const Explore = lazy(() => import("./Explore"));
 const CreatePost = lazy(() => import("./CreatePost"));
 const Saved = lazy(() => import("./Saved"));
 const Profile = lazy(() => import("./Profile"));
-const JsHub = lazy(() => import("./JSConceptsHub"));
+const JsHub = lazy(() => import("./JsConceptsHub"));
 const Login = lazy(() => import("./Login"));
 const Signup = lazy(() => import("./Signup"));
 
