@@ -6,7 +6,7 @@
 
 ### 🚀 Live Website
 Experience the live project directly in your browser:  
-👉 **[https://g5-0148.github.io/feeProject/](https://g5-0148.github.io/feeProject/)**
+👉 **[Link](fee-project-livid.vercel.app)**
 
 ---
 
