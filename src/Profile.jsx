@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import Avatar from "./Avatar";
 import Post from "./Post";
@@ -7,31 +7,58 @@ import { useZustandStore } from "./store/useZustandStore";
 
 export default function Profile() {
   const { userId } = useParams();
-  const posts = useZustandStore((state) => state.posts);
   const { users, currentUser, handleFollow } = useApp();
+  const { posts, fetchPosts } = useZustandStore();
 
-  const profileUser = users.find((u) => u.userId === userId) || currentUser;
-  const userPosts = posts.filter((p) => p.userId === profileUser?.userId);
-  const isMe = currentUser?.userId === profileUser?.userId;
+  useEffect(() => {
+    if (posts.length === 0) fetchPosts();
+  }, [posts.length, fetchPosts]);
+
+  const decodedParam = decodeURIComponent(userId || "").toLowerCase();
+
+  const profileUser =
+    users.find((u) => u.userId === userId) ||
+    users.find((u) => (u.username || "").toLowerCase() === decodedParam) ||
+    users.find((u) => (u.name || "").toLowerCase() === decodedParam) ||
+    (!userId ? currentUser : null);
 
   if (!profileUser) {
-    return <div className="card" style={{ padding: 30, textAlign: "center" }}>User not found.</div>;
+    return (
+      <div className="card" style={{ padding: "40px 28px", textAlign: "center" }}>
+        <h2 style={{ fontSize: "24px", marginBottom: "8px" }}>User Not Found</h2>
+        <p style={{ color: "var(--muted)", fontSize: "14px" }}>
+          No developer profile matches "{decodeURIComponent(userId || "")}".
+        </p>
+      </div>
+    );
   }
+
+  const isMe = currentUser?.userId === profileUser.userId;
+  const userPosts = posts.filter((p) => p.userId === profileUser.userId);
 
   return (
     <div>
       <div className="card" style={{ display: "flex", gap: "20px", alignItems: "center", marginBottom: "20px" }}>
         <Avatar name={profileUser.name} size="lg" />
         <div style={{ flex: 1 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>
             <div>
-              <h2 style={{ fontSize: "20px" }}>{profileUser.name}</h2>
-              <div style={{ color: "#64748b", fontSize: "13px" }}>@{profileUser.username}</div>
+              <h2 style={{ fontSize: "24px", marginBottom: "2px" }}>{profileUser.name}</h2>
+              <div style={{ color: "var(--muted)", fontSize: "13px" }}>@{profileUser.username}</div>
             </div>
             {!isMe && (
               <button
                 className="btn"
-                style={{ background: profileUser.isFollowing ? "#c8d3cc" : "#10b981", color: profileUser.isFollowing ? "#1e2922" : "#fff" }}
+                style={
+                  profileUser.isFollowing
+                    ? {
+                        background: "transparent",
+                        color: "var(--text)",
+                        border: "1px solid var(--border)",
+                        boxShadow: "none",
+                      }
+                    : undefined
+                }
                 onClick={() => handleFollow(profileUser.userId)}
               >
                 {profileUser.isFollowing ? "Following" : "Follow"}
@@ -39,16 +66,16 @@ export default function Profile() {
             )}
           </div>
 
-          <p style={{ margin: "8px 0", fontSize: "14px" }}>{profileUser.bio}</p>
-          <div style={{ fontSize: "12px", color: "#64748b" }}>{profileUser.college}</div>
+          <p style={{ margin: "10px 0", fontSize: "14px" }}>{profileUser.bio}</p>
+          <div style={{ fontSize: "12.5px", color: "var(--muted)" }}>{profileUser.college}</div>
 
-          <div style={{ display: "flex", gap: "16px", margin: "10px 0", fontSize: "13px" }}>
+          <div style={{ display: "flex", gap: "18px", margin: "12px 0", fontSize: "13px" }}>
             <span><strong>{userPosts.length}</strong> posts</span>
             <span><strong>{profileUser.followers || 0}</strong> followers</span>
             <span><strong>{profileUser.following || 0}</strong> following</span>
           </div>
 
-          <div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
             {profileUser.skills?.map((s) => (
               <span key={s} className="badge">#{s}</span>
             ))}
@@ -56,9 +83,9 @@ export default function Profile() {
         </div>
       </div>
 
-      <h3 style={{ fontSize: "16px", marginBottom: "12px" }}>Posts by {profileUser.name}</h3>
+      <h3 style={{ fontSize: "20px", marginBottom: "14px" }}>Posts by {profileUser.name}</h3>
       {userPosts.length === 0 ? (
-        <div className="card" style={{ textAlign: "center", color: "#64748b" }}>No posts yet.</div>
+        <div className="card" style={{ textAlign: "center", color: "var(--muted)" }}>No posts yet.</div>
       ) : (
         userPosts.map((post) => (
           <Post key={post.postId} post={post} author={profileUser} />

@@ -1,33 +1,476 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+/* ==========================================================================
+   SKILLSPHERE — ATELIER LUXURY ARCHITECTURE (COMPLETE STYLESHEET)
+   Preserves:
+   1. Existing .auth-banner background image
+   2. Login (image left) & Signup (image right) split
+   3. Mobile hamburger menu + top-picture / bottom-form auth stacking
+   ========================================================================== */
 
-html,
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+:root,
 body {
-  min-height: 100vh;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
+  --bg: #f4f0e8 !important;
+  --surface: #ffffff !important;
+  --card: #fcfaf6 !important;
+  --text: #161412 !important;
+  --muted: #6c665d !important;
+  --border: rgba(164, 129, 64, 0.22) !important;
+
+  --primary: #9c7838 !important;
+  --primary-hover: #7d5e27 !important;
+  --primary-light: rgba(156, 120, 56, 0.11) !important;
+  --accent: #b8924a !important;
+  --like: #b93848 !important;
+
+  --lux-gold-grad: linear-gradient(135deg, #c7a15a 0%, #8b682b 100%);
+  --lux-shadow-sm: 0 6px 22px rgba(23, 21, 18, 0.04);
+  --lux-shadow-md: 0 18px 44px rgba(23, 21, 18, 0.08);
+  --lux-radius: 22px;
 }
 
-button {
-  cursor: pointer;
-  border: none;
-  background: none;
-  font: inherit;
-  color: inherit;
+body.dark {
+  --bg: #09090b !important;
+  --surface: #121216 !important;
+  --card: #15151a !important;
+  --text: #f4efe6 !important;
+  --muted: #9a9488 !important;
+  --border: rgba(212, 175, 106, 0.22) !important;
+
+  --primary: #d4af6a !important;
+  --primary-hover: #e5c687 !important;
+  --primary-light: rgba(212, 175, 106, 0.14) !important;
+  --accent: #dfc084 !important;
+  --like: #ea5c6d !important;
+
+  --lux-gold-grad: linear-gradient(135deg, #e3c486 0%, #ae863e 100%);
+  --lux-shadow-sm: 0 8px 26px rgba(0, 0, 0, 0.5);
+  --lux-shadow-md: 0 22px 52px rgba(0, 0, 0, 0.7);
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  background-color: var(--bg) !important;
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(184, 146, 74, 0.11), transparent 38%),
+    radial-gradient(circle at 85% 100%, rgba(184, 146, 74, 0.09), transparent 42%) !important;
+  color: var(--text) !important;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, .logo {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  letter-spacing: 0.3px;
+}
+
+/* ==========================================================================
+   1. FLOATING EDITORIAL COMMAND HEADER
+   ========================================================================== */
+.navbar {
+  position: sticky !important;
+  top: 14px !important;
+  z-index: 100 !important;
+  max-width: 1320px !important;
+  margin: 14px auto 0 !important;
+  border-radius: 999px !important;
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--lux-shadow-md) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.navbar-inner {
+  max-width: 100% !important;
+  height: 64px !important;
+  padding: 0 28px !important;
+}
+
+.logo {
+  font-size: 30px !important;
+  font-weight: 700 !important;
+  background: var(--lux-gold-grad) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.theme-btn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--primary) !important;
+  border-radius: 50% !important;
+  box-shadow: var(--lux-shadow-sm);
+  transition: all 0.25s ease;
+}
+
+/* Hidden on desktop; shown only inside @media (max-width: 900px) */
+.menu-btn {
+  display: none !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--primary) !important;
+  border-radius: 50% !important;
+  box-shadow: var(--lux-shadow-sm);
+  transition: all 0.25s ease;
+}
+
+.theme-btn:hover,
+.menu-btn:hover {
+  border-color: var(--primary) !important;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   2. DESKTOP WORKSPACE LAYOUT (FLOATING LEFT RAIL + EDITORIAL FEED)
+   ========================================================================== */
+.app-layout {
+  max-width: 1320px !important;
+  margin: 0 auto !important;
+  padding: 32px 16px 80px !important;
+  display: grid !important;
+  grid-template-columns: 240px minmax(0, 1fr) !important;
+  gap: 32px !important;
+  align-items: start !important;
+}
+
+.sidebar {
+  position: sticky !important;
+  top: 98px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+}
+
+.sidebar .card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 6px 0 !important;
+}
+
+.sidebar .card:nth-child(2) {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 20px !important;
+  padding: 18px !important;
+  box-shadow: var(--lux-shadow-sm) !important;
+  border-top: 2px solid var(--primary) !important;
+}
+
+.nav-item {
+  width: 100% !important;
+  padding: 12px 18px !important;
+  margin-bottom: 6px !important;
+  border-radius: 999px !important;
+  color: var(--muted) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px;
+  transition: all 0.22s ease;
+}
+
+.nav-item:hover {
+  background: var(--primary-light) !important;
+  color: var(--text) !important;
+  transform: translateX(4px);
+}
+
+.nav-item.active {
+  background: var(--lux-gold-grad) !important;
+  color: #14110c !important;
+  font-weight: 700 !important;
+  border-left: none !important;
+  box-shadow: 0 8px 20px rgba(156, 120, 56, 0.28) !important;
+}
+
+/* ==========================================================================
+   3. EDITORIAL MAGAZINE FEED & CARDS
+   ========================================================================== */
+.main-content {
+  width: 100% !important;
+  max-width: 860px !important;
+  min-width: 0 !important;
+}
+
+.card {
+  position: relative;
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--lux-radius) !important;
+  box-shadow: var(--lux-shadow-sm) !important;
+  color: var(--text) !important;
+  padding: 26px 28px !important;
+  margin-bottom: 22px !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.main-content > .card:first-child {
+  background: linear-gradient(135deg, var(--card) 0%, var(--primary-light) 100%) !important;
+  border-left: 4px solid var(--primary) !important;
+}
+
+.card:hover {
+  border-color: var(--primary) !important;
+  box-shadow: var(--lux-shadow-md) !important;
+}
+
+/* ==========================================================================
+   4. LIKES, COPYRIGHT PILL & HASHTAG TAGS
+   ========================================================================== */
+.card [style*="color: green"],
+.card [style*="color: #10b981"],
+.card [style*="color: #059669"],
+.card [style*="color: #16a34a"],
+.card [style*="color: #22c55e"],
+.card [style*="color: #15803d"],
+.card [style*="rgb(16, 185, 129)"],
+.card [style*="rgb(5, 150, 105)"],
+.card [style*="rgb(22, 163, 74)"],
+.card [style*="rgb(34, 197, 94)"],
+.likes-count,
+.post-likes {
+  color: var(--primary) !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  letter-spacing: 0.3px;
+}
+
+.card button[style*="background"],
+.card span[style*="background: white"],
+.card span[style*="background: #fff"],
+.card span[style*="rgb(255, 255, 255)"],
+.copyright-badge {
+  background: var(--surface) !important;
+  color: var(--muted) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  padding: 5px 13px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
+}
+
+.tag,
+.skill-tag,
+.badge,
+.post-tags span {
+  background: var(--primary-light) !important;
+  color: var(--primary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  padding: 4px 13px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px;
+}
+
+/* ==========================================================================
+   5. BUTTONS, CHIPS, AVATARS & INPUTS
+   ========================================================================== */
+.btn {
+  background: var(--lux-gold-grad) !important;
+  color: #14110c !important;
+  font-weight: 700 !important;
+  font-size: 12.5px !important;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 10px 24px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  box-shadow: 0 6px 18px rgba(156, 120, 56, 0.28) !important;
+  transition: all 0.25s ease !important;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(156, 120, 56, 0.4) !important;
+  filter: brightness(1.05);
+}
+
+.navbar .btn {
+  background: transparent !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  padding: 7px 16px !important;
+  text-transform: none;
+}
+
+.navbar .btn:hover {
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
+}
+
+.filters {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin-bottom: 22px !important;
+}
+
+.chip {
+  background: var(--surface) !important;
+  color: var(--muted) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  padding: 8px 16px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease;
+}
+
+.chip.active {
+  background: var(--lux-gold-grad) !important;
+  color: #14110c !important;
+  border-color: transparent !important;
+}
+
+.avatar {
+  background: var(--lux-gold-grad) !important;
+  color: #14110c !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(156, 120, 56, 0.25) !important;
 }
 
 input,
-textarea {
-  font: inherit;
-  outline: none;
+textarea,
+select {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  padding: 11px 18px !important;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+textarea {
+  border-radius: 16px !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--primary-light) !important;
+}
+
+/* ==========================================================================
+   6. AUTH PAGES (COLORS & POLISH ONLY — PICTURE, LEFT/RIGHT & MEDIA QUERIES KEPT)
+   ========================================================================== */
+.auth-wrapper {
+  background: var(--bg) !important;
+}
+
+.auth-form-side {
+  background: var(--card) !important;
+}
+
+.auth-banner-overlay {
+  background: rgba(14, 13, 11, 0.65) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 106, 0.4) !important;
+  border-radius: 18px !important;
+  color: #f8f5ef !important;
+}
+
+/* ==========================================================================
+   7. MOBILE & TABLET MEDIA QUERIES
+   ========================================================================== */
+@media (max-width: 900px) {
+  .navbar {
+    margin: 8px 10px 0 !important;
+    border-radius: 20px !important;
+  }
+
+  .navbar-inner {
+    padding: 0 14px !important;
+    height: 60px !important;
+  }
+
+  .logo {
+    font-size: 24px !important;
+  }
+
+  .app-layout {
+    grid-template-columns: 1fr !important;
+    padding: 18px 12px 56px !important;
+    gap: 16px !important;
+  }
+
+  .sidebar {
+    display: none !important;
+  }
+
+  .menu-btn {
+    display: inline-flex !important;
+  }
+
+  .mobile-menu {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    margin: 6px 12px 12px !important;
+    padding: 14px !important;
+  }
+
+  .main-content {
+    max-width: 100% !important;
+  }
+
+  .card {
+    padding: 18px 16px !important;
+    border-radius: 18px !important;
+  }
+
+  .copyright-badge,
+  .card button[style*="background"],
+  .card span[style*="border"] {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    font-size: 11px !important;
+    padding: 4px 10px !important;
+  }
+
+  /* Keep Auth Pages Picture on TOP and Form on BOTTOM */
+  .auth-wrapper {
+    grid-template-columns: 1fr !important;
+  }
+
+  .auth-banner {
+    order: -1 !important;
+    min-height: 240px !important;
+  }
+
+  .auth-form-side {
+    order: 1 !important;
+    padding: 28px 20px 44px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-username {
+    display: none !important;
+  }
+
+  .navbar .btn {
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+  }
 }

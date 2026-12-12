@@ -13,14 +13,14 @@ export default function Signup() {
   const [err, setErr] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!username.trim() || !email.trim()) {
-      setErr("Please provide a valid username and email.");
+    if (!username.trim() || !email.trim() || password.length < 6) {
+      setErr("Provide a valid username, email, and password (min 6 chars).");
       return;
     }
 
-    const success = signupUser({
+    const success = await signupUser({
       name: name.trim() || username.trim(),
       username: username.trim(),
       email: email.trim(),
@@ -30,7 +30,7 @@ export default function Signup() {
     });
 
     if (!success) {
-      setErr("Username or email already in use. Please pick another.");
+      setErr("Signup failed. Email or username may already exist.");
     } else {
       navigate("/");
     }
@@ -38,7 +38,6 @@ export default function Signup() {
 
   return (
     <div className="auth-wrapper auth-signup">
-      {/* Left Column: Form (Signup) */}
       <div className="auth-form-side">
         <h1 style={{ fontSize: 24, fontWeight: 800, marginBottom: 4 }}>Join SkillSphere</h1>
         <p style={{ fontSize: 13, color: "#64748b", marginBottom: 20 }}>
@@ -67,6 +66,11 @@ export default function Signup() {
           </div>
 
           <div className="form-group" style={{ marginBottom: 12 }}>
+            <label style={{ fontSize: 13, fontWeight: 600, display: "block", marginBottom: 4 }}>Bio</label>
+            <input placeholder="Short bio" value={bio} onChange={(e) => setBio(e.target.value)} />
+          </div>
+
+          <div className="form-group" style={{ marginBottom: 12 }}>
             <label style={{ fontSize: 13, fontWeight: 600, display: "block", marginBottom: 4 }}>Password</label>
             <input type="password" required placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
@@ -84,7 +88,6 @@ export default function Signup() {
         </div>
       </div>
 
-      {/* Right Column: Image Banner (Signup) */}
       <div className="auth-banner">
         <div className="auth-banner-overlay">
           <div className="logo" style={{ fontSize: 24, marginBottom: 8, color: "inherit" }}>SkillSphere</div>

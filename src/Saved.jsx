@@ -1,11 +1,16 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Post from "./Post";
 import { useApp } from "./context/AppContext";
 import { useZustandStore } from "./store/useZustandStore";
 
 export default function Saved() {
-  const posts = useZustandStore((state) => state.posts);
+  const { posts, fetchPosts } = useZustandStore();
   const { users, currentUser } = useApp();
+
+  useEffect(() => {
+    if (posts.length === 0) fetchPosts();
+  }, [posts.length, fetchPosts]);
+
   const saved = posts.filter((p) => p.savedBy?.includes(currentUser?.userId));
   const getUser = (id) => users.find((u) => u.userId === id);
 

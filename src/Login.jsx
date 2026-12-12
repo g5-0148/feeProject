@@ -9,10 +9,11 @@ export default function Login() {
   const [err, setErr] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!loginUser(identity)) {
-      setErr("User not found. Try siya, ruchika, or prachi.");
+    const ok = await loginUser(identity, password);
+    if (!ok) {
+      setErr("Invalid email or password.");
     } else {
       navigate("/");
     }
@@ -20,7 +21,6 @@ export default function Login() {
 
   return (
     <div className="auth-wrapper auth-login">
-      {/* Left Column: Image Banner (Login) */}
       <div className="auth-banner">
         <div className="auth-banner-overlay">
           <div className="logo" style={{ fontSize: 24, marginBottom: 8, color: "inherit" }}>SkillSphere</div>
@@ -30,7 +30,6 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Right Column: Form */}
       <div className="auth-form-side">
         <h1 style={{ color: "var(--primary)", fontSize: 26, fontWeight: 800, textAlign: "center", marginBottom: 6 }}>
           SkillSphere
@@ -41,10 +40,11 @@ export default function Login() {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Username, Email, or ID</label>
+            <label>Email</label>
             <input
+              type="email"
               required
-              placeholder="e.g. siya"
+              placeholder="prachi@example.com"
               value={identity}
               onChange={(e) => { setIdentity(e.target.value); setErr(""); }}
             />
@@ -56,7 +56,7 @@ export default function Login() {
               required
               placeholder="••••••••"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => { setPassword(e.target.value); setErr(""); }}
             />
           </div>
           {err && <div style={{ color: "var(--like)", fontSize: 12, marginBottom: 12 }}>{err}</div>}

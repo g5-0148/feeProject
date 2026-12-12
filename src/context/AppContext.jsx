@@ -1,40 +1,14 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { initialUsers } from "../users";
-import { store, toggleLike, toggleSave, addComment, createPost } from "../store";
+import { supabase } from "../lib/supabaseClient";
 
 const AppContext = createContext();
 
-const getValidData = (key, fallback) => {
-  try {
-    const item = localStorage.getItem(key);
-    if (!item) return fallback;
-    const parsed = JSON.parse(item);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : fallback;
-  } catch {
-    return fallback;
-  }
-};
-
 export function AppProvider({ children }) {
-  const [users, setUsers] = useState(() => getValidData("skillsphere_users", initialUsers));
-  const [currentUserId, setCurrentUserId] = useState(() => localStorage.getItem("skillsphere_currentUser") || null);
+  const [users, setUsers] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
   const [theme, setTheme] = useState(() => localStorage.getItem("skillsphere_theme") || "dark");
-
-  // Async Login Simulation States
-  const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [authStepMessage, setAuthStepMessage] = useState("");
-
-  useEffect(() => {
-    localStorage.setItem("skillsphere_users", JSON.stringify(users));
-  }, [users]);
-
-  useEffect(() => {
-    if (currentUserId) {
-      localStorage.setItem("skillsphere_currentUser", currentUserId);
-    } else {
-      localStorage.removeItem("skillsphere_currentUser");
-    }
-  }, [currentUserId]);
+  const [isAuthenticating, setIsAuthenticating] = useState(true);
+  const [authStepMessage, setAuthStepMessage] = useState("Restoring session...");
 
   useEffect(() => {
     if (theme === "dark") {
@@ -45,109 +19,151 @@ export function AppProvider({ children }) {
     localStorage.setItem("skillsphere_theme", theme);
   }, [theme]);
 
-  const currentUser = users.find((u) => u.userId === currentUserId) || null;
+const fetchUsersAndFollows = async (activeUserId) => {
+    const { data: profiles, error } = await supabase
+      .from("profiles")
+      .select(`
+        user_id,
+        name,
+        username,
+        bio,
+        college,
+        followers_count,
+        following_count,
+        role,
+        user_skills ( skills ( skill_name ) )
+      `);
 
-  const toggleTheme = () => {
-    setTheme((t) => (t === "light" ? "dark" : "light"));
+    if (error || !profiles) return;
+
+    let followingSet = new Set();
+    if (activeUserId) {
+      const { data: followRows } = await supabase
+        .from("follows")
+        .select("following_id")
+        .eq("follower_id", activeUserId);
+      followingSet = new Set((followRows || []).map((r) => r.following_id));
+    }
+
+    const formatted = profiles.map((p) => ({
+      userId: p.user_id,
+      name: p.name,
+      username: p.username,
+      bio: p.bio,
+      college: p.college,
+      followers: p.followers_count || 0,
+      following: p.following_count || 0,
+      role: p.role || "user",
+      isFollowing: followingSet.has(p.user_id),
+      skills: (p.user_skills || []).map((us) => us.skills?.skill_name).filter(Boolean),
+    }));
+
+    setUsers(formatted);
+    if (activeUserId) {
+      const me = formatted.find((u) => u.userId === activeUserId) || null;
+      setCurrentUser(me);
+    }
   };
 
-  // Simulated Async Login with progressive status messages
-  const loginUser = (identity, onSuccess) => {
-    const q = identity.trim().toLowerCase();
-    const user = users.find(
-      (u) => u.username?.toLowerCase() === q || u.email?.toLowerCase() === q || u.userId?.toLowerCase() === q
-    );
-    if (!user) return false;
+  useEffect(() => {
+    const initAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        await fetchUsersAndFollows(session.user.id);
+      }
+      setIsAuthenticating(false);
+      setAuthStepMessage("");
+  };
 
+    initAuth();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      const uid = session?.user?.id || null;
+      if (uid) {
+        await fetchUsersAndFollows(uid);
+      } else {
+        setCurrentUser(null);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const toggleTheme = () => setTheme((t) => (t === "light" ? "dark" : "light"));
+
+  const loginUser = async (email, password) => {
     setIsAuthenticating(true);
-    setAuthStepMessage("Verifying user credentials...");
+    setAuthStepMessage("Verifying credentials...");
 
-    setTimeout(() => {
-      setAuthStepMessage("Loading secure token & local storage...");
-      setTimeout(() => {
-        setAuthStepMessage("Fetching developer feed & profile...");
-        setTimeout(() => {
-          setCurrentUserId(user.userId);
-          setIsAuthenticating(false);
-          setAuthStepMessage("");
-          if (onSuccess) onSuccess();
-        }, 900);
-      }, 800);
-    }, 700);
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
 
-    return true;
-  };
-
-  const signupUser = (newUser, onSuccess) => {
-    const username = newUser.username.trim().toLowerCase();
-    if (users.some((u) => u.username?.toLowerCase() === username || u.email?.toLowerCase() === newUser.email.toLowerCase())) {
+    if (error || !data.user) {
+      setIsAuthenticating(false);
+      setAuthStepMessage("");
       return false;
     }
 
-    setIsAuthenticating(true);
-    setAuthStepMessage("Creating your secure account...");
-
-    setTimeout(() => {
-      setAuthStepMessage("Setting up developer workspace...");
-      setTimeout(() => {
-        const user = { ...newUser, username, userId: username, followers: 0, following: 0, isFollowing: false };
-        setUsers((prev) => [...prev, user]);
-        setCurrentUserId(user.userId);
-        setIsAuthenticating(false);
-        setAuthStepMessage("");
-        if (onSuccess) onSuccess();
-      }, 900);
-    }, 800);
-
+    setAuthStepMessage("Loading developer profile...");
+    await fetchUsersAndFollows(data.user.id);
+    setIsAuthenticating(false);
+    setAuthStepMessage("");
     return true;
   };
 
-  const logoutUser = () => {
-    setCurrentUserId(null);
-    localStorage.removeItem("skillsphere_currentUser");
+  const signupUser = async (newUser) => {
+    setIsAuthenticating(true);
+    setAuthStepMessage("Creating your account...");
+
+    const { data, error } = await supabase.auth.signUp({
+      email: newUser.email.trim(),
+      password: newUser.password,
+      options: {
+        data: {
+          name: newUser.name.trim(),
+          username: newUser.username.trim().toLowerCase(),
+          college: newUser.college.trim(),
+          bio: newUser.bio.trim(),
+        },
+      },
+    });
+
+    if (error || !data.user) {
+      setIsAuthenticating(false);
+      setAuthStepMessage("");
+      return false;
+    }
+
+    await fetchUsersAndFollows(data.user.id);
+    setIsAuthenticating(false);
+    setAuthStepMessage("");
+    return true;
   };
 
-  // Redux action dispatchers
-  const handleLike = (postId) => {
-    if (!currentUser) return;
-    store.dispatch(toggleLike({ postId, userId: currentUser.userId }));
+  const logoutUser = async () => {
+    await supabase.auth.signOut();
+    setCurrentUser(null);
   };
 
-  const handleSave = (postId) => {
-    if (!currentUser) return;
-    store.dispatch(toggleSave({ postId, userId: currentUser.userId }));
-  };
+  const handleFollow = async (targetUserId) => {
+    if (!currentUser || currentUser.userId === targetUserId) return;
+    const target = users.find((u) => u.userId === targetUserId);
+    if (!target) return;
 
-  const handleComment = (postId, text) => {
-    if (!currentUser || !text.trim()) return;
-    store.dispatch(addComment({ postId, userId: currentUser.userId, userName: currentUser.name, commentText: text }));
-  };
+    if (target.isFollowing) {
+      await supabase
+        .from("follows")
+        .delete()
+        .match({ follower_id: currentUser.userId, following_id: targetUserId });
+    } else {
+      await supabase
+        .from("follows")
+        .insert({ follower_id: currentUser.userId, following_id: targetUserId });
+    }
 
-  const handleCreatePost = ({ caption, image, skills }) => {
-    if (!currentUser) return;
-    const post = {
-      postId: Date.now(),
-      userId: currentUser.userId,
-      caption,
-      image,
-      skills,
-      likes: 0,
-      likedBy: [],
-      savedBy: [],
-      comments: [],
-    };
-    store.dispatch(createPost(post));
-  };
-
-  const handleFollow = (userId) => {
-    if (!currentUser || currentUser.userId === userId) return;
-    setUsers((prev) =>
-      prev.map((u) => {
-        if (u.userId !== userId) return u;
-        const willFollow = !u.isFollowing;
-        return { ...u, isFollowing: willFollow, followers: Math.max(0, (u.followers || 0) + (willFollow ? 1 : -1)) };
-      })
-    );
+    await fetchUsersAndFollows(currentUser.userId);
   };
 
   return (
@@ -162,10 +178,6 @@ export function AppProvider({ children }) {
         loginUser,
         signupUser,
         logoutUser,
-        handleLike,
-        handleSave,
-        handleComment,
-        handleCreatePost,
         handleFollow,
       }}
     >

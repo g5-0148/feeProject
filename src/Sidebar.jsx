@@ -1,12 +1,14 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import Avatar from "./Avatar";
 import { useApp } from "./context/AppContext";
 
 export default function Sidebar() {
   const { users, currentUser } = useApp();
   const location = useLocation();
   const path = location.pathname;
+
+  const isTeamAdmin = currentUser?.role === "admin";
+  const teamMembers = (users || []).filter((u) => u.role === "admin");
 
   return (
     <aside className="sidebar" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -33,21 +35,53 @@ export default function Sidebar() {
         )}
       </div>
 
-      <div className="card" style={{ padding: "12px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px", fontSize: "12px", fontWeight: "700" }}>
-          <span>OUR TEAM</span>
-          <span className="badge">{users.length}</span>
+      {isTeamAdmin && teamMembers.length > 0 && (
+        <div className="card" style={{ padding: "14px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+            <span style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.05em", color: "var(--muted)" }}>
+              OUR TEAM
+            </span>
+            <span className="pill" style={{ fontSize: "11px", padding: "2px 8px" }}>
+              {teamMembers.length}
+            </span>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            {teamMembers.map((member) => (
+              <Link
+                key={member.userId}
+                to={`/profile/${member.userId}`}
+                style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none", color: "inherit" }}
+              >
+                <div
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: "50%",
+                    background: "var(--primary, #6366f1)",
+                    color: "#fff",
+                    display: "grid",
+                    placeItems: "center",
+                    fontWeight: 700,
+                    fontSize: "13px",
+                    flexShrink: 0,
+                  }}
+                >
+                  {(member.name || member.username || "U")[0].toUpperCase()}
+                </div>
+                <div style={{ overflow: "hidden" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {member.name}
+                  </div>
+                  <div style={{ fontSize: "11px", color: "var(--muted)" }}>
+                    @{member.username}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
-        {users.map((u) => (
-          <Link key={u.userId} to={`/profile/${u.userId}`} className="team-item">
-            <Avatar name={u.name} size="sm" />
-            <div style={{ textAlign: "left", minWidth: 0 }}>
-              <div style={{ fontSize: "13px", fontWeight: "600" }}>{u.name}</div>
-              <div style={{ fontSize: "11px", color: "#64748b" }}>@{u.username}</div>
-            </div>
-          </Link>
-        ))}
-      </div>
+      )}
     </aside>
   );
 }

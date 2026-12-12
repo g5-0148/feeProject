@@ -74,7 +74,7 @@ export default function JsConceptsHub() {
 
       <div className="card" style={{ padding: "20px" }}>
         <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 10 }}>4. BOM & Web Storage (LocalStorage, SessionStorage, Cookies)</h3>
-        
+
         <div style={{ marginBottom: 14 }}>
           <label style={{ fontSize: 13, fontWeight: 600, display: "block", marginBottom: 4 }}>LocalStorage Demo:</label>
           <input placeholder="Type to save in localStorage" value={localVal} onChange={(e) => saveToLocalStorage(e.target.value)} />

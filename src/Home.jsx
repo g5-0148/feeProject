@@ -1,12 +1,16 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Post from "./Post";
 import { useApp } from "./context/AppContext";
 import { useZustandStore } from "./store/useZustandStore";
 
 export default function Home() {
-  const posts = useZustandStore((state) => state.posts);
+  const { posts, loading, fetchPosts } = useZustandStore();
   const { users } = useApp();
   const getUser = (id) => users.find((u) => u.userId === id);
+
+  useEffect(() => {
+    fetchPosts();
+  }, [fetchPosts]);
 
   return (
     <div>
@@ -17,9 +21,19 @@ export default function Home() {
         </p>
       </div>
 
-      {posts.map((post) => (
-        <Post key={post.postId} post={post} author={getUser(post.userId)} />
-      ))}
+      {loading && posts.length === 0 ? (
+        <div className="card" style={{ padding: "40px", textAlign: "center", color: "var(--muted)" }}>
+          Loading posts from database...
+        </div>
+      ) : posts.length === 0 ? (
+        <div className="card" style={{ padding: "40px", textAlign: "center", color: "var(--muted)" }}>
+          No posts yet. Create the first post!
+        </div>
+      ) : (
+        posts.map((post) => (
+          <Post key={post.postId} post={post} author={getUser(post.userId)} />
+        ))
+      )}
     </div>
   );
 }

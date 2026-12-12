@@ -1,5 +1,262 @@
-.app-container {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+/* ==========================================================================
+   SKILLSPHERE — COMPLETE LUXURY REDESIGN (OBSIDIAN, IVORY & CHAMPAGNE GOLD)
+   Preserves:
+   1. Existing .auth-banner background image
+   2. Login (image left) & Signup (image right) order
+   3. Existing @media mobile menu & top/bottom auth stacking
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+:root,
+body {
+  /* Luxury Light Mode — Warm Alabaster, Silk Ivory & Champagne Gold */
+  --bg: #f6f3ed !important;
+  --surface: #ffffff !important;
+  --card: #fdfbf7 !important;
+  --text: #181614 !important;
+  --muted: #6f6a61 !important;
+  --border: rgba(164, 129, 64, 0.22) !important;
+
+  --primary: #9c7838 !important;
+  --primary-hover: #7f6029 !important;
+  --primary-light: rgba(156, 120, 56, 0.12) !important;
+  --accent: #b8924a !important;
+  --like: #b93848 !important;
+
+  --lux-gold-grad: linear-gradient(135deg, #c5a059 0%, #8e6b2e 100%);
+  --lux-shadow-sm: 0 6px 20px rgba(24, 22, 20, 0.05);
+  --lux-shadow-md: 0 16px 40px rgba(24, 22, 20, 0.09);
+  --lux-radius: 18px;
+}
+
+body.dark {
+  /* Luxury Dark Mode — Velvet Noir, Smoked Charcoal & Brushed Gold */
+  --bg: #0b0b0d !important;
+  --surface: #131317 !important;
+  --card: #16161b !important;
+  --text: #f4efe6 !important;
+  --muted: #9a9488 !important;
+  --border: rgba(212, 175, 106, 0.2) !important;
+
+  --primary: #d4af6a !important;
+  --primary-hover: #e5c687 !important;
+  --primary-light: rgba(212, 175, 106, 0.14) !important;
+  --accent: #dfc084 !important;
+  --like: #e85a6b !important;
+
+  --lux-gold-grad: linear-gradient(135deg, #e2c385 0%, #b08840 100%);
+  --lux-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --lux-shadow-md: 0 20px 48px rgba(0, 0, 0, 0.65);
+}
+
+/* ==========================================================================
+   GLOBAL CANVAS & TYPOGRAPHY
+   ========================================================================== */
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  background-color: var(--bg) !important;
+  background-image:
+    radial-gradient(circle at 10% 10%, rgba(184, 146, 74, 0.09), transparent 42%),
+    radial-gradient(circle at 90% 85%, rgba(184, 146, 74, 0.08), transparent 45%) !important;
+  color: var(--text) !important;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, .logo {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  letter-spacing: 0.3px;
+}
+
+/* ==========================================================================
+   TOP NAVBAR
+   ========================================================================== */
+.navbar {
+  background: var(--card) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: var(--lux-shadow-sm) !important;
+  backdrop-filter: blur(16px);
+}
+
+.logo {
+  font-size: 30px !important;
+  font-weight: 700 !important;
+  background: var(--lux-gold-grad) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.theme-btn,
+.menu-btn {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--primary) !important;
+  border-radius: 50% !important;
+  box-shadow: var(--lux-shadow-sm);
+  transition: all 0.25s ease;
+}
+
+.theme-btn:hover,
+.menu-btn:hover {
+  border-color: var(--primary) !important;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   CARDS (SIDEBAR BOXES, OUR TEAM, FEED POSTS, PROFILE, JS HUB, SEARCH BAR)
+   ========================================================================== */
+.card {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--lux-radius) !important;
+  box-shadow: var(--lux-shadow-sm) !important;
+  color: var(--text) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card:hover {
+  border-color: var(--primary) !important;
+  box-shadow: var(--lux-shadow-md) !important;
+}
+
+/* ==========================================================================
+   SIDEBAR & MOBILE MENU LINKS
+   ========================================================================== */
+.nav-item {
+  border-radius: 12px !important;
+  color: var(--muted) !important;
+  font-weight: 500 !important;
+  transition: all 0.22s ease;
+}
+
+.nav-item:hover {
+  background: var(--primary-light) !important;
+  color: var(--text) !important;
+}
+
+.nav-item.active {
+  background: var(--primary-light) !important;
+  color: var(--primary) !important;
+  font-weight: 700 !important;
+  border-left: 3px solid var(--primary) !important;
+}
+
+/* ==========================================================================
+   BUTTONS, FILTER CHIPS & SKILL TAGS
+   ========================================================================== */
+.btn {
+  background: var(--lux-gold-grad) !important;
+  color: #14110c !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.4px;
+  border-radius: 999px !important;
+  border: none !important;
+  box-shadow: 0 6px 18px rgba(156, 120, 56, 0.28) !important;
+  transition: all 0.25s ease !important;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(156, 120, 56, 0.4) !important;
+  filter: brightness(1.05);
+}
+
+/* Keep navbar logout button subtle & refined */
+.navbar .btn {
+  background: transparent !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  padding: 6px 14px !important;
+}
+
+.navbar .btn:hover {
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
+}
+
+.chip {
+  background: var(--surface) !important;
+  color: var(--muted) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease;
+}
+
+.chip:hover {
+  border-color: var(--primary) !important;
+  color: var(--text) !important;
+}
+
+.chip.active {
+  background: var(--lux-gold-grad) !important;
+  color: #14110c !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 14px rgba(156, 120, 56, 0.3) !important;
+}
+
+.tag,
+.skill-tag {
+  background: var(--primary-light) !important;
+  color: var(--primary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+}
+
+/* ==========================================================================
+   AVATARS
+   ========================================================================== */
+.avatar {
+  background: var(--lux-gold-grad) !important;
+  color: #14110c !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(156, 120, 56, 0.25) !important;
+}
+
+/* ==========================================================================
+   INPUTS, TEXTAREAS & FORMS
+   ========================================================================== */
+input,
+textarea,
+select {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--primary-light) !important;
+}
+
+.form-group label {
+  color: var(--muted) !important;
+  font-size: 11.5px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+/* ==========================================================================
+   AUTH PAGES (COLORS & POLISH ONLY — PICTURE, LEFT/RIGHT & MEDIA QUERIES KEPT)
+   ========================================================================== */
+.auth-wrapper {
+  background: var(--bg) !important;
+}
+
+.auth-form-side {
+  background: var(--card) !important;
+}
+
+.auth-banner-overlay {
+  background: rgba(14, 13, 11, 0.62) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(212, 175, 106, 0.38) !important;
+  border-radius: 16px !important;
+  color: #f8f5ef !important;
 }
