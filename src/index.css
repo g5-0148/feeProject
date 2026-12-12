@@ -1,9 +1,9 @@
 /* ==========================================================================
    SKILLSPHERE — ATELIER LUXURY ARCHITECTURE (COMPLETE STYLESHEET)
    Preserves:
-   1. Existing .auth-banner background image
-   2. Login (image left) & Signup (image right) split
-   3. Mobile hamburger menu + top-picture / bottom-form auth stacking
+1. Existing .auth-banner background image
+2. Login (image left) & Signup (image right) split
+3. Mobile hamburger menu + top-picture / bottom-form auth stacking
    ========================================================================== */
 
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
@@ -70,7 +70,7 @@ h1, h2, h3, .logo {
 }
 
 /* ==========================================================================
-   1. FLOATING EDITORIAL COMMAND HEADER
+1. FLOATING EDITORIAL COMMAND HEADER
    ========================================================================== */
 .navbar {
   position: sticky !important;
@@ -140,7 +140,7 @@ h1, h2, h3, .logo {
 }
 
 /* ==========================================================================
-   2. DESKTOP WORKSPACE LAYOUT (FLOATING LEFT RAIL + EDITORIAL FEED)
+2. DESKTOP WORKSPACE LAYOUT (FLOATING LEFT RAIL + EDITORIAL FEED)
    ========================================================================== */
 .app-layout {
   max-width: 1320px !important;
@@ -203,7 +203,7 @@ h1, h2, h3, .logo {
 }
 
 /* ==========================================================================
-   3. EDITORIAL MAGAZINE FEED & CARDS
+3. EDITORIAL MAGAZINE FEED & CARDS
    ========================================================================== */
 .main-content {
   width: 100% !important;
@@ -234,7 +234,7 @@ h1, h2, h3, .logo {
 }
 
 /* ==========================================================================
-   4. LIKES, COPYRIGHT PILL & HASHTAG TAGS
+4. LIKES, COPYRIGHT PILL & HASHTAG TAGS
    ========================================================================== */
 .card [style*="color: green"],
 .card [style*="color: #10b981"],
@@ -283,7 +283,7 @@ h1, h2, h3, .logo {
 }
 
 /* ==========================================================================
-   5. BUTTONS, CHIPS, AVATARS & INPUTS
+5. BUTTONS, CHIPS, AVATARS & INPUTS
    ========================================================================== */
 .btn {
   background: var(--lux-gold-grad) !important;
@@ -372,7 +372,7 @@ select:focus {
 }
 
 /* ==========================================================================
-   6. AUTH PAGES (COLORS & POLISH ONLY — PICTURE, LEFT/RIGHT & MEDIA QUERIES KEPT)
+6. AUTH PAGES (COLORS & POLISH ONLY — PICTURE, LEFT/RIGHT & MEDIA QUERIES KEPT)
    ========================================================================== */
 .auth-wrapper {
   background: var(--bg) !important;
@@ -391,7 +391,7 @@ select:focus {
 }
 
 /* ==========================================================================
-   7. MOBILE & TABLET MEDIA QUERIES
+7. MOBILE & TABLET MEDIA QUERIES
    ========================================================================== */
 @media (max-width: 900px) {
   .navbar {
@@ -472,5 +472,57 @@ select:focus {
   .navbar .btn {
     padding: 6px 12px !important;
     font-size: 12px !important;
+  }
+}
+
+/* ==========================================================================
+8. MOBILE RESPONSIVENESS POLISH (EXACT SKILLSPHERE CLASSES)
+   ========================================================================== */
+@media (max-width: 640px) {
+  html,
+  body {
+    overflow-x: hidden !important;
+  }
+
+  /* Keep all circular avatars and icon buttons perfectly round */
+  .avatar,
+  .theme-btn,
+  .menu-btn {
+    flex-shrink: 0 !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+
+  /* Give the 5 navbar items breathing room on narrow phones */
+  .navbar {
+    margin: 8px 8px 0 !important;
+  }
+
+  .navbar-inner {
+    padding: 0 10px !important;
+    gap: 6px !important;
+    height: 56px !important;
+  }
+
+  .logo {
+    font-size: 21px !important;
+    white-space: nowrap !important;
+  }
+
+  .navbar .btn {
+    padding: 5px 10px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Prevent post card headers & images from overflowing on phone */
+  .card {
+    padding: 16px 14px !important;
+  }
+
+  .card img {
+    max-width: 100% !important;
+    height: auto !important;
+    border-radius: 14px !important;
   }
 }

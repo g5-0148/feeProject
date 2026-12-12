@@ -44,7 +44,7 @@ export default function Login() {
             <input
               type="email"
               required
-              placeholder="prachi@example.com"
+              placeholder="abc@example.com"
               value={identity}
               onChange={(e) => { setIdentity(e.target.value); setErr(""); }}
             />
